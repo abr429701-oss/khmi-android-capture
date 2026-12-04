@@ -40,10 +40,27 @@ mark bible
 tapt إنجيل يوحنا|1
 wait 1300
 tx 1
-wait 2200
+wait 1800
+swipe 206 700 206 250
+wait 600
+swipe 206 700 206 250
+wait 900
 nav تداريب
 wait 1300
 mark training
 tapt ترتيب الحروف|النتيجة
+wait 2500
+wait 400
+nav تداريب
+wait 900
+tapt توصيل الكلمات|توصيل
+wait 2200
+nav اكتب اسمك بالقبطي
+wait 1500
+mark name
+focus
+type ابرام
+wait 2500
+nav عن التطبيق
 wait 2500
 mark end
