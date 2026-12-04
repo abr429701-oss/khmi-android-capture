@@ -1,0 +1,34 @@
+name: android-fps
+on:
+  workflow_dispatch:
+jobs:
+  fps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {tag: a-swift-2c,  gpu: swiftshader_indirect, cores: 2, mem: 4096, size: 720x1600, dens: 280}
+          - {tag: b-swift-4c,  gpu: swiftshader_indirect, cores: 4, mem: 6144, size: 720x1600, dens: 280}
+          - {tag: c-swangle-4c, gpu: swangle_indirect,    cores: 4, mem: 6144, size: 720x1600, dens: 280}
+          - {tag: d-angle-4c,  gpu: angle_indirect,       cores: 4, mem: 6144, size: 720x1600, dens: 280}
+          - {tag: e-swift-4c-540, gpu: swiftshader_indirect, cores: 4, mem: 6144, size: 540x1200, dens: 210}
+    steps:
+      - uses: actions/checkout@v4
+      - name: KVM and deps
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo apt-get update -qq && sudo apt-get install -y -qq libpulse0 ffmpeg
+      - name: APK
+        run: curl -fL --retry 3 -o app.apk "https://github.com/abr429701-oss/coptic-dictionary-mobile/releases/download/v1.3.1/Coptic.Dictionary.1.3.1.apk"
+      - name: Probe
+        run: bash scripts/fps.sh "${{ matrix.gpu }}" "${{ matrix.cores }}" "${{ matrix.mem }}" "${{ matrix.size }}" "${{ matrix.dens }}" "${{ matrix.tag }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fps-${{ matrix.tag }}
+          path: capture/
+          retention-days: 7
