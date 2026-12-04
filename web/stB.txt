@@ -1,12 +1,13 @@
 mark splash
-wait 7500
+wait 8000
 mark home
-wait 1200
+tap 375 769
+wait 1500
 mark menu
-menu
-tt التحميل والمزامنة
+nav التحميل والمزامنة
+waitfor تشغيل بلا إنترنت 15000
 mark sheet
-waitfor اكتمل 1200000
+waitfor اكتمل 1500000
 mark done
 wait 3500
 mark end

@@ -13,7 +13,7 @@ const lines=fs.readFileSync(stepsFile,'utf8').split('\n').map(l=>l.trim()).filte
   const cdp=await p.target().createCDPSession();
   let wallFirst=0;let n=0;const ts=[];const marks=[];let t0=null;let rec=false;
   cdp.on('Page.screencastFrame',async(ev)=>{
-    const t=ev.metadata.timestamp*1000; if(t0===null){t0=t;wallFirst=Date.now();} ts.push(t-t0);
+    const t=Date.now(); if(t0===null){t0=t;wallFirst=Date.now();} ts.push(t-t0);
     fs.writeFileSync(d+'/f'+String(n).padStart(5,'0')+'.jpg',Buffer.from(ev.data,'base64')); n++;
     try{await cdp.send('Page.screencastFrameAck',{sessionId:ev.sessionId})}catch(e){}
   });
