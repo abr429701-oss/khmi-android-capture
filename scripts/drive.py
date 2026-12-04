@@ -114,7 +114,7 @@ def dismiss_dialog():
 
 
 def home_marker(ns):
-    return bool(find(ns, cls="EditText"))
+    return bool(find(ns, text="Coptic Dictionary"))
 
 def ensure_home(tries=4):
     for i in range(tries):
@@ -132,7 +132,7 @@ def ensure_home(tries=4):
 
 def open_drawer():
     ns = nodes()
-    if find(ns, text="المفضلات"):
+    if find(ns, text="عن التطبيق"):
         return ns
     tap_xy(113, 201, 3.5)
     return nodes()
@@ -144,7 +144,11 @@ def goto(label, wait=5.0, tries=2):
         hits = find(ns, text=label)
         if hits:
             tap(hits[0], wait)
-            return True
+            after = nodes()
+            if not home_marker(after):
+                return True
+            log("goto opened nothing", repr(label))
+            return False
         log("goto miss", repr(label), "try", i)
         key(4, 2.0)
     return False
@@ -203,9 +207,206 @@ def probe():
     ensure_home()
     log("== probe2 done", time.strftime("%H:%M:%S"))
 
+REC = {"proc": None, "name": None}
+
+def rec_start(name, limit=175):
+    p = subprocess.Popen(["adb", "shell", f"screenrecord --bit-rate 12000000 --time-limit {limit} /sdcard/{name}.mp4"],
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    REC["proc"] = p
+    REC["name"] = name
+    log("REC start", name)
+    time.sleep(1.5)
+
+def rec_stop():
+    adb("shell", "pkill", "-INT", "screenrecord")
+    try:
+        REC["proc"].wait(timeout=25)
+    except Exception:
+        pass
+    name = REC["name"]
+    adb("pull", f"/sdcard/{name}.mp4", f"capture/{name}.mp4", timeout=300)
+    log("REC stop", name, adb("shell", "ls", "-l", f"/sdcard/{name}.mp4"))
+
+def tap_desc(ns, desc, what="", pause=2.0):
+    hits = find(ns, desc=desc)
+    if not hits:
+        log("MISS desc", repr(desc), what)
+        return False
+    tap(hits[0], pause)
+    return True
+
+def word_rows(ns):
+    # result rows: clickable nodes that carry text and sit below the search bar
+    return [n for n in ns if n["clickable"] and n["text"] and n["y"] > 900]
+
 def record():
-    log("record mode not written yet")
-    sys.exit(1)
+    log("== record start", time.strftime("%H:%M:%S"))
+    dismiss_dialog()
+    ensure_home()
+    time.sleep(2)
+
+    # 1 home + coptic search
+    rec_start("rec1")
+    time.sleep(3)
+    ns = nodes()
+    edits = find(ns, cls="EditText")
+    if edits:
+        tap(edits[0], 2.5)
+        ns = nodes()
+        tap_desc(ns, "لوحة المفاتيح القبطية", "kb open", 3.0)
+        ns = nodes()
+        e2 = find(ns, cls="EditText")
+        if e2:
+            tap(e2[0], 1.5)
+        type_coptic("\u2c9b\u2c9f\u2ca9\u2ca7\u2c89", 1.2)
+        time.sleep(3.0)
+        ns = nodes()
+        e3 = find(ns, cls="EditText")
+        log("field now:", e3[0]["text"] if e3 else "none")
+    rec_stop()
+    shot("30_results")
+
+    # 2 word page: audio + favourite
+    ns = nodes("31_results")
+    rows = word_rows(ns)
+    log("rows", len(rows))
+    if rows:
+        rec_start("rec2")
+        tap(rows[0], 5.0)
+        ns = nodes("32_word")
+        shot("32_word")
+        show(ns, "word")
+        for d in ["الصوت", "استماع", "النطق", "تشغيل النطق"]:
+            if tap_desc(ns, d, "audio", 3.0):
+                break
+        ns = nodes()
+        for d in ["حفظ", "مفضلة", "إضافة إلى المفضلة"]:
+            if tap_desc(ns, d, "fav", 2.5):
+                break
+        time.sleep(1.5)
+        rec_stop()
+        key(4, 3.0)
+
+    # 3 favourites + history
+    rec_start("rec3")
+    if goto("المفضلات", 6.0):
+        time.sleep(4)
+    ensure_home()
+    if goto("السجل", 6.0):
+        time.sleep(4)
+    rec_stop()
+
+    # 4 learn coptic
+    ensure_home()
+    rec_start("rec4")
+    if goto("تعلم القبطية", 7.0):
+        time.sleep(4)
+        swipe(540, 1700, 540, 900)
+        time.sleep(2)
+        ns = nodes("40_learn")
+        shot("40_learn")
+        rows = [n for n in ns if n["clickable"] and n["text"] and n["y"] > 800]
+        if rows:
+            tap(rows[0], 7.0)
+            shot("41_lesson")
+            time.sleep(3)
+            key(4, 3.0)
+    rec_stop()
+
+    # 5 bible
+    ensure_home()
+    rec_start("rec5")
+    if goto("الكتاب المقدس", 7.0):
+        time.sleep(4)
+        ns = nodes("50_bible")
+        shot("50_bible")
+        show(ns, "bible")
+        cells = [n for n in ns if n["clickable"] and n["y"] > 800]
+        if cells:
+            tap(cells[0], 5.0)
+            shot("51_bible_book")
+            ns = nodes("51_bible_book")
+            cells = [n for n in ns if n["clickable"] and n["y"] > 700]
+            if cells:
+                tap(cells[0], 7.0)
+                shot("52_bible_chapter")
+                time.sleep(3)
+                key(4, 3.0)
+            key(4, 3.0)
+    rec_stop()
+
+    # 6 games
+    ensure_home()
+    rec_start("rec6")
+    if goto("تداريب", 7.0):
+        time.sleep(4)
+        ns = nodes("60_training")
+        if tap_text(ns, "ترتيب الحروف", "scramble", 7.0):
+            shot("61_game")
+            time.sleep(3)
+            key(4, 3.0)
+    rec_stop()
+
+    # 7 audio download to completion
+    ensure_home()
+    tap_xy(967, 201, 3.5)          # header sync/download sheet
+    ns = nodes("70_sheet")
+    shot("70_sheet")
+    show(ns, "sheet")
+    started = False
+    for label in ["تحميل الصوتيات", "تنزيل حزمة الصوتيات", "إعادة التنزيل", "استكمال التنزيل"]:
+        if tap_text(ns, label, "start download", 4.0):
+            started = True
+            break
+    log("download started", started)
+    rec_start("rec7")
+    time.sleep(25)
+    rec_stop()
+    # wait for completion
+    done = False
+    t0 = time.time()
+    while time.time() - t0 < 1500:
+        ns = nodes()
+        texts = " | ".join(n["text"] for n in ns if n["text"])
+        if "اكتمل" in texts:
+            done = True
+            break
+        if time.time() - t0 % 60 < 15:
+            log("waiting download", int(time.time() - t0), texts[:200])
+        time.sleep(20)
+    log("download done", done, int(time.time() - t0))
+    shot("71_download_state")
+    rec_start("rec8")
+    time.sleep(9)
+    rec_stop()
+    key(4, 3.0)
+
+    # 8 offline reopen
+    adb("shell", "cmd", "connectivity", "airplane-mode", "enable")
+    time.sleep(4)
+    log("ping offline:", adb("shell", "ping", "-c", "1", "-W", "3", "8.8.8.8", timeout=40))
+    adb("shell", "am", "force-stop", "com.khmi.copticdictionary")
+    time.sleep(3)
+    rec_start("rec9")
+    adb("shell", "am", "start", "-n", "com.khmi.copticdictionary/.MainActivity")
+    time.sleep(30)
+    ns = nodes("80_offline_home")
+    shot("80_offline_home")
+    edits = find(ns, cls="EditText")
+    if edits:
+        tap(edits[0], 2.5)
+        ns = nodes()
+        tap_desc(ns, "لوحة المفاتيح القبطية", "kb offline", 3.0)
+        ns = nodes()
+        e2 = find(ns, cls="EditText")
+        if e2:
+            tap(e2[0], 1.5)
+        type_coptic("\u2c9b\u2c9f\u2ca9\u2ca7\u2c89", 1.2)
+        time.sleep(4)
+        shot("81_offline_results")
+    rec_stop()
+    adb("shell", "cmd", "connectivity", "airplane-mode", "disable")
+    log("== record done", time.strftime("%H:%M:%S"))
 
 if __name__ == "__main__":
     {"probe": probe, "record": record}[sys.argv[1]]()
