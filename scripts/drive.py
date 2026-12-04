@@ -81,10 +81,20 @@ def tap(n, pause=1.2):
     adb("shell", "input", "tap", str(n["x"]), str(n["y"]))
     time.sleep(pause)
 
+SCALE = [1.0]
+
 def tap_xy(x, y, pause=1.2):
-    log("tap_xy", x, y)
-    adb("shell", "input", "tap", str(x), str(y))
+    X, Y = int(round(x * SCALE[0])), int(round(y * SCALE[0]))
+    log("tap_xy", x, y, "->", X, Y)
+    adb("shell", "input", "tap", str(X), str(Y))
     time.sleep(pause)
+
+def init_scale():
+    out = adb("shell", "wm", "size")
+    hits = re.findall(r"(\d+)x(\d+)", out)
+    if hits:
+        SCALE[0] = int(hits[-1][0]) / 1080.0
+    log("scale", SCALE[0], out.replace("\n", " | "))
 
 def key(code, pause=1.0):
     adb("shell", "input", "keyevent", str(code))
@@ -165,6 +175,7 @@ def type_coptic(word, pause=0.9):
 
 def probe():
     log("== probe2 start", time.strftime("%H:%M:%S"))
+    init_scale()
     dismiss_dialog()
     ensure_home()
     ns = nodes("10_home")
@@ -258,6 +269,7 @@ def sheet_button(ns, needle):
 
 def record():
     log("== record start", time.strftime("%H:%M:%S"))
+    init_scale()
     dismiss_dialog()
     ensure_home()
     time.sleep(2)
@@ -293,13 +305,11 @@ def record():
         ns = nodes("32_word")
         shot("32_word")
         show(ns, "word")
-        for d in ["الصوت", "استماع", "النطق", "تشغيل النطق"]:
-            if tap_desc(ns, d, "audio", 3.0):
-                break
+        if not tap_text(ns, "استمع للكلمة", "audio", 6.0):
+            tap_desc(ns, "صوت", "audio2", 4.0)
         ns = nodes()
-        for d in ["حفظ", "مفضلة", "إضافة إلى المفضلة"]:
-            if tap_desc(ns, d, "fav", 2.5):
-                break
+        if not tap_text(ns, "حفظ", "fav", 3.0):
+            tap_desc(ns, "حفظ", "fav2", 3.0)
         time.sleep(1.5)
         rec_stop()
         key(4, 3.0)
@@ -387,14 +397,13 @@ def record():
     # wait for completion
     done = False
     t0 = time.time()
-    while time.time() - t0 < 1200:
+    while time.time() - t0 < 3600:
         ns = nodes()
         texts = " | ".join(n["text"] for n in ns if n["text"])
         if "اكتمل" in texts:
             done = True
             break
-        if time.time() - t0 % 60 < 15:
-            log("waiting download", int(time.time() - t0), texts[:200])
+        log("waiting download", int(time.time() - t0), texts[-260:])
         time.sleep(20)
     log("download done", done, int(time.time() - t0))
     shot("71_download_state")
