@@ -41,7 +41,13 @@ adb shell settings put global animator_duration_scale 1
 adb shell settings put system screen_off_timeout 1800000
 adb shell svc power stayon true
 adb shell locksettings set-disabled true || true
+if [ "$MODE" = "record" ]; then
+  adb shell wm size 720x1600
+  adb shell wm density 280
+  sleep 2
+fi
 adb shell wm size | tee capture/wm-size.txt
+adb shell wm density | tee -a capture/wm-size.txt
 
 adb install -r app.apk 2>&1 | tee capture/install.txt
 grep -qi success capture/install.txt || { echo APK_INSTALL_FAILED; exit 1; }
