@@ -1,0 +1,34 @@
+name: web-capture
+on:
+  workflow_dispatch:
+jobs:
+  cap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        job: [A, B]
+    steps:
+      - uses: actions/checkout@v4
+      - name: deps
+        run: |
+          cd web && npm init -y >/dev/null && npm i puppeteer-core 2>&1 | tail -1
+          google-chrome --version; ffmpeg -version | head -1; nproc
+      - name: warm profile (A only)
+        if: matrix.job == 'A'
+        run: cd web && node warm.js /tmp/profA 2>&1 | tail -4
+      - name: capture
+        run: |
+          cd web
+          export TXW=480 RECFIRST=1
+          if [ "${{ matrix.job }}" = "A" ]; then node cap.js A stA.txt /tmp/profA nofresh; else node cap.js B stB.txt /tmp/profB fresh; fi
+          cat /tmp/cap/${{ matrix.job }}/ts.json | python3 -c "import json,sys; d=json.load(sys.stdin); print('MARKS',json.dumps(d['marks']))"
+          python3 build_seg.py /tmp/cap/${{ matrix.job }} /tmp/cap/${{ matrix.job }}.mp4
+          mkdir -p /tmp/out && cp /tmp/cap/${{ matrix.job }}.mp4 /tmp/cap/${{ matrix.job }}/ts.json /tmp/out/
+          ffprobe -v error -show_entries stream=nb_frames,duration,avg_frame_rate -of default=nw=1 /tmp/out/${{ matrix.job }}.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: web-${{ matrix.job }}
+          path: /tmp/out/

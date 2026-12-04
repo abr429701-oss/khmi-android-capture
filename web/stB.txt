@@ -1,0 +1,12 @@
+mark splash
+wait 7500
+mark home
+wait 1200
+mark menu
+menu
+tt التحميل والمزامنة
+mark sheet
+waitfor اكتمل 1200000
+mark done
+wait 3500
+mark end

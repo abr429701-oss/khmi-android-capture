@@ -1,0 +1,56 @@
+mark splash
+wait 6500
+mark home
+wait 1500
+mark kbd
+tu 80 260 الحروف القبطية
+wait 500
+mark typing
+tx ⲁ
+tx ⲅ
+tx ⲁ
+tx ⲡ
+tx ⲏ
+mark results
+wait 1800
+tt ⲁⲅⲁⲡⲏ (ⲧ)
+mark sheet
+wait 2200
+tt هناك معنى آخر
+wait 1800
+tt استمع للكلمة
+wait 1500
+mark play_done
+tt حفظ
+wait 1500
+closesheet
+wait 1000
+mark favs
+menu
+tt المفضلات
+wait 2200
+mark history
+menu
+tt السجل
+wait 2200
+mark learn
+menu
+tt تعلم القبطية
+wait 1800
+tt المستوى الأول
+wait 2200
+mark bible
+menu
+tt الكتاب المقدس بالقبطية
+wait 1800
+tt إنجيل يوحنا
+wait 1500
+tx 1
+wait 2500
+mark training
+menu
+tt تداريب
+wait 1800
+tt ترتيب الحروف
+wait 2500
+mark end
