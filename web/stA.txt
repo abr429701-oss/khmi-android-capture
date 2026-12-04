@@ -16,8 +16,6 @@ wait 1800
 tt ⲁⲅⲁⲡⲏ (ⲧ)
 mark sheet
 wait 2200
-tt هناك معنى آخر
-wait 1800
 tt استمع للكلمة
 wait 1500
 mark play_done
@@ -25,10 +23,6 @@ tt حفظ
 wait 1500
 closesheet
 wait 1000
-mark favs
-menu
-tt المفضلات
-wait 2200
 mark history
 menu
 tt السجل
