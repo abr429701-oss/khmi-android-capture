@@ -439,5 +439,68 @@ def record():
     adb("shell", "cmd", "connectivity", "airplane-mode", "disable")
     log("== record done", time.strftime("%H:%M:%S"))
 
+
+def open_sync_sheet():
+    ns = nodes()
+    cands = [n for n in ns if n["clickable"] and n["y"] < 300 and n["x"] > 600]
+    for n in sorted(cands, key=lambda z: -z["x"]):
+        tap(n, 3.5)
+        ns2 = nodes()
+        if find(ns2, text="آخر تحديث") or find(ns2, text="بلا إنترنت") or find(ns2, text="ملف صوتي"):
+            return ns2
+        log("sheet not open after tap", n["x"], n["y"])
+    return nodes()
+
+def download():
+    log("== download pass start", time.strftime("%H:%M:%S"))
+    init_scale()
+    dismiss_dialog()
+    ensure_home()
+    ns = open_sync_sheet()
+    shot("90_sheet"); show(ns, "sheet")
+    btn = sheet_button(ns, "تحميل الصوتيات") or sheet_button(ns, "تنزيل حزمة") or sheet_button(ns, "استكمال التنزيل")
+    if btn is None:
+        ensure_home(); ns = open_drawer()
+        if tap_text(ns, "التحميل والمزامنة", "download screen", 6.0):
+            ns = nodes("91_download_screen"); shot("91_download_screen"); show(ns, "dlscreen")
+            btn = sheet_button(ns, "تحميل الصوتيات") or sheet_button(ns, "تنزيل") or sheet_button(ns, "استكمال")
+    log("button", btn)
+    if btn is None:
+        shot("99_no_button"); return
+    tap(btn, 6.0)
+    ns = nodes("92_after_start"); shot("92_after_start"); show(ns, "started")
+    rec_start("rec7"); time.sleep(30); rec_stop()
+    t0 = time.time(); done = False
+    while time.time() - t0 < 3300:
+        ns = nodes()
+        texts = " | ".join(n["text"] for n in ns if n["text"])
+        if "اكتمل" in texts:
+            done = True; break
+        log("waiting", int(time.time() - t0), texts[-200:])
+        time.sleep(25)
+    log("done", done, int(time.time() - t0))
+    shot("93_state")
+    rec_start("rec8"); time.sleep(12); rec_stop()
+    key(4, 3.0)
+    adb("shell", "cmd", "connectivity", "airplane-mode", "enable"); time.sleep(5)
+    log("ping:", adb("shell", "ping", "-c", "1", "-W", "3", "8.8.8.8", timeout=40))
+    adb("shell", "am", "force-stop", "com.khmi.copticdictionary"); time.sleep(3)
+    rec_start("rec9")
+    adb("shell", "am", "start", "-n", "com.khmi.copticdictionary/.MainActivity")
+    time.sleep(35)
+    ns = nodes("94_offline_home"); shot("94_offline_home")
+    edits = find(ns, cls="EditText")
+    if edits:
+        tap(edits[0], 2.5); ns = nodes()
+        tap_desc(ns, "لوحة المفاتيح القبطية", "kb", 3.0)
+        ns = nodes(); e2 = find(ns, cls="EditText")
+        if e2:
+            tap(e2[0], 1.5)
+        type_coptic("\u2c9b\u2c9f\u2ca9\u2ca7\u2c89", 1.2)
+        time.sleep(4); shot("95_offline_results")
+    rec_stop()
+    adb("shell", "cmd", "connectivity", "airplane-mode", "disable")
+    log("== download pass done", time.strftime("%H:%M:%S"))
+
 if __name__ == "__main__":
-    {"probe": probe, "record": record}[sys.argv[1]]()
+    {"probe": probe, "record": record, "download": download}[sys.argv[1]]()
