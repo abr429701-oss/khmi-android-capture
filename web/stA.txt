@@ -23,9 +23,28 @@ wait 1200
 mark play_done
 closesheet
 wait 600
+mark word2
+tap 126 261
+wait 500
+tx ⲣ
+tx ⲱ
+tx ⲙ
+tx ⲓ
+wait 1500
+log 200
+mark results2
+tapres
+wait 2200
+tt هناك معنى آخر
+wait 2000
+closesheet
+wait 800
+mark favourites
+nav المفضلات
+wait 2600
 mark drawer
 nav السجل
-wait 1800
+wait 2000
 mark history
 nav تعلم القبطية
 wait 1300
@@ -33,7 +52,14 @@ mark learn
 tapt المستوى الأول|فيديو تعريفي
 wait 1300
 tapt الدرس الاول|الدرس الاول
-wait 1500
+wait 1200
+tap 206 286
+wait 4500
+mark lessonplay
+nav تعلم القبطية
+wait 1300
+tapt المستوى الثاني|المستوى الثاني
+wait 2200
 nav الكتاب المقدس بالقبطية
 wait 1300
 mark bible
@@ -42,25 +68,29 @@ wait 1300
 tx 1
 wait 1800
 swipe 206 700 206 250
-wait 600
+wait 500
 swipe 206 700 206 250
-wait 900
+wait 500
+swipe 206 700 206 250
+wait 500
+swipe 206 700 206 250
+wait 500
+swipe 206 700 206 250
+wait 1200
 nav تداريب
 wait 1300
 mark training
 tapt ترتيب الحروف|النتيجة
 wait 2500
-wait 400
 nav تداريب
 wait 900
 tapt توصيل الكلمات|توصيل
 wait 2200
-nav اكتب اسمك بالقبطي
-wait 1500
-mark name
-focus
-type ابرام
-wait 2500
+nav تداريب
+wait 900
+tapt تدريب الأصل والقواعد|الأصل
+wait 2200
+mark about
 nav عن التطبيق
 wait 2500
 mark end
