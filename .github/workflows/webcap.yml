@@ -11,8 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        job: [A, B]
-    if: inputs.only == '' || inputs.only == matrix.job
+        job: ${{ fromJSON(inputs.only == '' && '["A","B"]' || format('["{0}"]', inputs.only)) }}
     steps:
       - uses: actions/checkout@v4
       - name: deps
