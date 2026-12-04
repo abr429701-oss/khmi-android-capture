@@ -35,11 +35,15 @@ adb shell "screenrecord --bit-rate 8000000 --time-limit 25 /sdcard/fps.mp4" &
 RP=$!
 sleep 2
 W=${SIZE%x*}; H=${SIZE#*x}
-for i in 1 2 3 4 5 6 7 8; do
-  adb shell input swipe $((W/2)) $((H*3/4)) $((W/2)) $((H/4)) 500
-  sleep 0.8
-  adb shell input swipe $((W/2)) $((H/4)) $((W/2)) $((H*3/4)) 500
-  sleep 0.8
+for i in 1 2 3 4; do
+  adb shell input tap $((W*104/1000)) $((H*57/1000))
+  sleep 1.5
+  adb shell input keyevent 4
+  sleep 1.5
+  adb shell input tap $((W*480/1000)) $((H*300/1000))
+  sleep 2
+  adb shell input keyevent 4
+  sleep 1.2
 done
 wait $RP
 adb pull /sdcard/fps.mp4 capture/fps-$TAG.mp4
