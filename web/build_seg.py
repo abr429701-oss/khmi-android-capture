@@ -7,5 +7,6 @@ with open(d+'/list.txt','w') as f:
         dur=(ts[i+1]-ts[i])/1000 if i+1<len(fr) else 0.5
         f.write(f"file '{n}'\nduration {max(dur,0.001):.4f}\n")
     f.write(f"file '{fr[-1]}'\n")
-os.system(f"ffmpeg -y -v error -f concat -safe 0 -i {d}/list.txt -vf fps=30,format=yuv420p -c:v libx264 -crf 16 -preset medium -r 30 {out}")
+rc=os.system(f"ffmpeg -y -v warning -f concat -safe 0 -i {d}/list.txt -vf fps=30,format=yuv420p -c:v libx264 -crf 16 -preset medium -r 30 {out}")
+print("ffmpeg rc",rc)
 print(len(fr),'frames ->',out)

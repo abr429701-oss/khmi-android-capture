@@ -1,6 +1,9 @@
 name: web-capture
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        default: ''
 jobs:
   cap:
     runs-on: ubuntu-latest
@@ -9,6 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         job: [A, B]
+    if: inputs.only == '' || inputs.only == matrix.job
     steps:
       - uses: actions/checkout@v4
       - name: deps
