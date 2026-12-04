@@ -16,6 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: deps
         run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           cd web && npm init -y >/dev/null && npm i puppeteer-core 2>&1 | tail -1
           google-chrome --version; ffmpeg -version | head -1; nproc
       - name: warm profile (A only)
