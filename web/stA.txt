@@ -24,8 +24,8 @@ mark play_done
 closesheet
 wait 600
 mark word2
-tap 126 261
-wait 500
+tu 80 260 الحروف القبطية
+wait 300
 tx ⲣ
 tx ⲱ
 tx ⲙ
@@ -40,8 +40,10 @@ wait 2000
 closesheet
 wait 800
 mark favourites
-nav المفضلات
-wait 2600
+tapt المفضلات (1)|1 من المفضلات
+wait 2200
+tt المفضلات (1)
+wait 900
 mark drawer
 nav السجل
 wait 2000
@@ -58,8 +60,6 @@ wait 4500
 mark lessonplay
 nav تعلم القبطية
 wait 1300
-tapt المستوى الثاني|المستوى الثاني
-wait 2200
 nav الكتاب المقدس بالقبطية
 wait 1300
 mark bible
@@ -85,10 +85,6 @@ wait 2500
 nav تداريب
 wait 900
 tapt توصيل الكلمات|توصيل
-wait 2200
-nav تداريب
-wait 900
-tapt تدريب الأصل والقواعد|الأصل
 wait 2200
 mark about
 nav عن التطبيق
