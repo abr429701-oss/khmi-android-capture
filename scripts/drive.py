@@ -102,8 +102,20 @@ def tap_text(ns, text, what="", pause=1.2):
     tap(hits[0], pause)
     return True
 
+def dismiss_dialog():
+    ns = nodes()
+    for label in ["Don.t allow", "Don\u2019t allow", "Allow", "OK", "موافق", "سماح"]:
+        hits = find(ns, text=label)
+        if hits:
+            log("dismiss", label)
+            tap(hits[0], 2.0)
+            ns = nodes()
+    return ns
+
 def probe():
     log("== probe start", time.strftime("%H:%M:%S"))
+    dismiss_dialog()
+    time.sleep(3)
     ns = nodes("00_home")
     shot("00_home")
     log("wm size:", adb("shell", "wm", "size"), "density:", adb("shell", "wm", "density"))
