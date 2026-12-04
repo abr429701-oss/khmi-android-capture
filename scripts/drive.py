@@ -112,56 +112,96 @@ def dismiss_dialog():
             ns = nodes()
     return ns
 
-def probe():
-    log("== probe start", time.strftime("%H:%M:%S"))
-    dismiss_dialog()
-    time.sleep(3)
-    ns = nodes("00_home")
-    shot("00_home")
-    log("wm size:", adb("shell", "wm", "size"))
-    # open the drawer with the header menu button on the left
-    tap_xy(113, 201, 2.5)
-    ns = nodes("01_drawer")
-    shot("01_drawer")
-    show(ns, "drawer")
-    for label, tag in [("تداريب", "02_training"), ("تعلم القبطية", "03_learn"),
-                       ("الكتاب المقدس", "04_bible"), ("المفضلات", "05_favorites"),
-                       ("السجل", "06_history"), ("التحميل والمزامنة", "07_download")]:
-        cur = nodes()
-        if not find(cur, text=label):
-            tap_xy(113, 201, 2.5)
-            cur = nodes()
-        if tap_text(cur, label, tag, 5.0):
-            shot(tag)
-            show(nodes(tag), tag)
-            key(4, 3.0)
-    # search flow on home
+
+def home_marker(ns):
+    return bool(find(ns, cls="EditText"))
+
+def ensure_home(tries=4):
+    for i in range(tries):
+        ns = nodes()
+        if home_marker(ns):
+            return ns
+        log("ensure_home: not home (try %d)" % i)
+        if not adb("shell", "pidof", "com.khmi.copticdictionary"):
+            log("app not running, relaunch")
+            adb("shell", "am", "start", "-n", "com.khmi.copticdictionary/.MainActivity")
+            time.sleep(12)
+            continue
+        key(4, 3.0)
+    return nodes()
+
+def open_drawer():
     ns = nodes()
+    if find(ns, text="المفضلات"):
+        return ns
+    tap_xy(113, 201, 3.5)
+    return nodes()
+
+def goto(label, wait=5.0, tries=2):
+    for i in range(tries):
+        ensure_home()
+        ns = open_drawer()
+        hits = find(ns, text=label)
+        if hits:
+            tap(hits[0], wait)
+            return True
+        log("goto miss", repr(label), "try", i)
+        key(4, 2.0)
+    return False
+
+def type_coptic(word, pause=0.9):
+    for ch in word:
+        ns = nodes()
+        hits = [n for n in ns if n["text"] == ch]
+        if not hits:
+            log("KEY MISS", repr(ch))
+            continue
+        tap(hits[0], pause)
+
+
+def probe():
+    log("== probe2 start", time.strftime("%H:%M:%S"))
+    dismiss_dialog()
+    ensure_home()
+    ns = nodes("10_home")
+    shot("10_home")
     edits = find(ns, cls="EditText")
-    log("EDIT count", len(edits))
     if edits:
-        tap(edits[0], 1.5)
+        tap(edits[0], 2.5)
+        ns = nodes("11_search_focus")
+        shot("11_search_focus")
+        show(ns, "searchfocus")
         kb = find(ns, desc="لوحة المفاتيح القبطية")
         if kb:
-            tap(kb[0], 1.5)
-            shot("08_coptic_kb")
-            ns = nodes("08_coptic_kb")
-            show(ns, "coptic_kb")
-            letters = [n for n in ns if n["text"] and any("\u2c80" <= c <= "\u2cff" for c in n["text"])]
+            tap(kb[0], 3.0)
+            ns = nodes("12_coptic_kb")
+            shot("12_coptic_kb")
+            show(ns, "kb")
+            letters = [n for n in ns if n["text"] and len(n["text"]) == 1 and "\u2c80" <= n["text"] <= "\u2cff"]
             log("LETTERS", len(letters))
             for n in letters:
-                log("KEY", repr(n["text"]), n["x"], n["y"])
-            for n in letters[:3]:
-                tap(n, 0.8)
-            shot("09_typed")
-            ns = nodes("09_typed")
+                log("KEY", n["text"], n["x"], n["y"])
+            type_coptic("\u2c6d\u2c8f\u2c99\u2c93")
+            shot("13_typed")
+            ns = nodes("13_typed")
             show(ns, "typed")
             rows = [n for n in ns if n["clickable"] and n["text"]]
             if rows:
-                tap(rows[0], 4.0)
-                shot("10_word")
-                show(nodes("10_word"), "word")
-    log("== probe done", time.strftime("%H:%M:%S"))
+                tap(rows[0], 5.0)
+                ns = nodes("14_word")
+                shot("14_word")
+                show(ns, "word")
+    ensure_home()
+    for label, tag in [("تعلم القبطية", "20_learn"), ("الكتاب المقدس", "21_bible"),
+                       ("المفضلات", "22_favorites"), ("السجل", "23_history"),
+                       ("التحميل والمزامنة", "24_download")]:
+        if goto(label, 6.0):
+            shot(tag)
+            show(nodes(tag), tag)
+        else:
+            shot(tag + "_FAILED")
+    ensure_home()
+    log("== probe2 done", time.strftime("%H:%M:%S"))
 
 def record():
     log("record mode not written yet")
