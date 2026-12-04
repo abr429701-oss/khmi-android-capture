@@ -41,7 +41,7 @@ adb shell settings put global animator_duration_scale 1
 adb shell settings put system screen_off_timeout 1800000
 adb shell svc power stayon true
 adb shell locksettings set-disabled true || true
-if [ "$MODE" = "record" ]; then
+if [ "$MODE" != "probe" ]; then
   adb shell wm size 720x1600
   adb shell wm density 280
   sleep 2
