@@ -488,6 +488,8 @@ def download():
     rec_start("rec9")
     adb("shell", "am", "start", "-n", "com.khmi.copticdictionary/.MainActivity")
     time.sleep(35)
+    dismiss_dialog()
+    ns = ensure_home()
     ns = nodes("94_offline_home"); shot("94_offline_home")
     edits = find(ns, cls="EditText")
     if edits:
