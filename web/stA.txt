@@ -38,7 +38,7 @@ tx ⲓ
 wait 1500
 log 200
 mark results2
-tapres
+tap 206 400
 wait 2200
 tt هناك معنى آخر
 wait 2000
