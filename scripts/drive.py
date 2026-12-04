@@ -471,7 +471,7 @@ def download():
     ns = nodes("92_after_start"); shot("92_after_start"); show(ns, "started")
     rec_start("rec7"); time.sleep(30); rec_stop()
     t0 = time.time(); done = False
-    while time.time() - t0 < 3300:
+    while time.time() - t0 < 4200:
         ns = nodes()
         texts = " | ".join(n["text"] for n in ns if n["text"])
         if "اكتمل" in texts:
@@ -480,7 +480,7 @@ def download():
         time.sleep(25)
     log("done", done, int(time.time() - t0))
     shot("93_state")
-    rec_start("rec8"); time.sleep(12); rec_stop()
+    rec_start("rec8"); time.sleep(15); rec_stop()
     key(4, 3.0)
     adb("shell", "cmd", "connectivity", "airplane-mode", "enable"); time.sleep(5)
     log("ping:", adb("shell", "ping", "-c", "1", "-W", "3", "8.8.8.8", timeout=40))
