@@ -549,8 +549,8 @@ def word():
     time.sleep(3)
     ns = search_word("w_online")
     rec_stop()
-    rows = word_rows(ns)
-    log("rows", len(rows))
+    rows = [n for n in ns if n["clickable"] and n["desc"].startswith(WORD)]
+    log("rows", len(rows), [r["desc"] for r in rows])
     if rows:
         rec_start("w2")
         time.sleep(1.5)
