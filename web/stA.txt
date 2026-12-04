@@ -1,10 +1,10 @@
 mark splash
-wait 6500
+wait 6000
 mark home
-wait 1500
+wait 1200
 mark kbd
 tu 80 260 الحروف القبطية
-wait 500
+wait 400
 mark typing
 tx ⲁ
 tx ⲅ
@@ -12,39 +12,38 @@ tx ⲁ
 tx ⲡ
 tx ⲏ
 mark results
-wait 1800
-tt ⲁⲅⲁⲡⲏ (ⲧ)
+wait 1500
+tapt ⲁⲅⲁⲡⲏ (ⲧ)|تفاصيل الكلمة
 mark sheet
-wait 2200
+wait 1800
 tt استمع للكلمة
-wait 1500
-mark play_done
+wait 1800
 tt حفظ
-wait 1500
+wait 1200
+mark play_done
 closesheet
-wait 1000
+wait 600
+mark drawer
+nav السجل
+wait 1800
 mark history
-menu
-tt السجل
-wait 2200
+nav تعلم القبطية
+wait 1300
 mark learn
-menu
-tt تعلم القبطية
-wait 1800
-tt المستوى الأول
-wait 2200
-mark bible
-menu
-tt الكتاب المقدس بالقبطية
-wait 1800
-tt إنجيل يوحنا
+tapt المستوى الأول|فيديو تعريفي
+wait 1300
+tapt الدرس الاول|الدرس الاول
 wait 1500
+nav الكتاب المقدس بالقبطية
+wait 1300
+mark bible
+tapt إنجيل يوحنا|1
+wait 1300
 tx 1
-wait 2500
+wait 2200
+nav تداريب
+wait 1300
 mark training
-menu
-tt تداريب
-wait 1800
-tt ترتيب الحروف
+tapt ترتيب الحروف|النتيجة
 wait 2500
 mark end
