@@ -65,8 +65,9 @@ tapt المستوى الأول|فيديو تعريفي
 wait 1300
 tapt الدرس الاول|الدرس الاول
 wait 1200
-tap 206 286
-wait 4500
+wait 1500
+back
+wait 900
 mark lessonplay
 nav تعلم القبطية
 wait 1300
