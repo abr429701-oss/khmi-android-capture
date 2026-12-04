@@ -116,16 +116,16 @@ def dismiss_dialog():
 def home_marker(ns):
     return bool(find(ns, text="Coptic Dictionary"))
 
-def ensure_home(tries=4):
+def ensure_home(tries=5):
     for i in range(tries):
         ns = nodes()
         if home_marker(ns):
             return ns
-        log("ensure_home: not home (try %d)" % i)
-        if not adb("shell", "pidof", "com.khmi.copticdictionary"):
-            log("app not running, relaunch")
+        focus = adb("shell", "dumpsys", "window", "|", "grep", "mCurrentFocus")
+        log("ensure_home: not home (try %d) focus=%s" % (i, focus[:90]))
+        if "com.khmi.copticdictionary" not in focus:
             adb("shell", "am", "start", "-n", "com.khmi.copticdictionary/.MainActivity")
-            time.sleep(12)
+            time.sleep(20)
             continue
         key(4, 3.0)
     return nodes()
@@ -236,8 +236,25 @@ def tap_desc(ns, desc, what="", pause=2.0):
     return True
 
 def word_rows(ns):
-    # result rows: clickable nodes that carry text and sit below the search bar
-    return [n for n in ns if n["clickable"] and n["text"] and n["y"] > 900]
+    rows = []
+    for n in ns:
+        if not n["clickable"]:
+            continue
+        if not (950 < n["y"] < 1860):
+            continue
+        blob = n["text"] + n["desc"]
+        if not blob:
+            continue
+        if "الحروف القبطية" in blob or "لوحة المفاتيح" in blob or "تصفية" in blob:
+            continue
+        rows.append(n)
+    return rows
+
+def sheet_button(ns, needle):
+    for n in ns:
+        if n["clickable"] and needle in (n["desc"] + " " + n["text"]):
+            return n
+    return None
 
 def record():
     log("== record start", time.strftime("%H:%M:%S"))
@@ -354,10 +371,15 @@ def record():
     shot("70_sheet")
     show(ns, "sheet")
     started = False
-    for label in ["تحميل الصوتيات", "تنزيل حزمة الصوتيات", "إعادة التنزيل", "استكمال التنزيل"]:
-        if tap_text(ns, label, "start download", 4.0):
-            started = True
-            break
+    btn = sheet_button(ns, "تحميل الصوتيات") or sheet_button(ns, "تنزيل حزمة") or sheet_button(ns, "إعادة التنزيل")
+    if btn is None:
+        tap_xy(967, 201, 4.0)
+        ns = nodes("70_sheet2")
+        shot("70_sheet2")
+        btn = sheet_button(ns, "تحميل الصوتيات") or sheet_button(ns, "تنزيل حزمة") or sheet_button(ns, "إعادة التنزيل")
+    if btn is not None:
+        tap(btn, 5.0)
+        started = True
     log("download started", started)
     rec_start("rec7")
     time.sleep(25)
@@ -365,7 +387,7 @@ def record():
     # wait for completion
     done = False
     t0 = time.time()
-    while time.time() - t0 < 1500:
+    while time.time() - t0 < 1200:
         ns = nodes()
         texts = " | ".join(n["text"] for n in ns if n["text"])
         if "اكتمل" in texts:
