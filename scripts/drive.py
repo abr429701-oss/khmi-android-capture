@@ -118,66 +118,49 @@ def probe():
     time.sleep(3)
     ns = nodes("00_home")
     shot("00_home")
-    log("wm size:", adb("shell", "wm", "size"), "density:", adb("shell", "wm", "density"))
-    show(ns, "home")
-    top = [n for n in ns if n["clickable"] and n["y2"] < 450]
-    log("TOPCLICK count", len(top))
-    for n in sorted(top, key=lambda z: z["x"]):
-        log("TOPCLICK", n["x"], n["y"], repr(n["text"]), repr(n["desc"]), n["cls"].split(".")[-1])
-    # open the drawer: menu button is the first header child (right side in RTL)
-    if top:
-        tap(sorted(top, key=lambda z: -z["x"])[0], 2.0)
-        ns2 = nodes("01_drawer")
-        shot("01_drawer")
-        show(ns2, "drawer")
-    else:
-        ns2 = ns
-    # tour each drawer destination
+    log("wm size:", adb("shell", "wm", "size"))
+    # open the drawer with the header menu button on the left
+    tap_xy(113, 201, 2.5)
+    ns = nodes("01_drawer")
+    shot("01_drawer")
+    show(ns, "drawer")
     for label, tag in [("تداريب", "02_training"), ("تعلم القبطية", "03_learn"),
                        ("الكتاب المقدس", "04_bible"), ("المفضلات", "05_favorites"),
                        ("السجل", "06_history"), ("التحميل والمزامنة", "07_download")]:
         cur = nodes()
         if not find(cur, text=label):
-            # reopen drawer
-            top2 = [n for n in cur if n["clickable"] and n["y2"] < 450]
-            if top2:
-                tap(sorted(top2, key=lambda z: -z["x"])[0], 2.0)
-                cur = nodes()
-        if tap_text(cur, label, tag, 4.0):
+            tap_xy(113, 201, 2.5)
+            cur = nodes()
+        if tap_text(cur, label, tag, 5.0):
             shot(tag)
-            ns3 = nodes(tag)
-            show(ns3, tag)
-            key(4, 2.5)  # back
-    # search flow
+            show(nodes(tag), tag)
+            key(4, 3.0)
+    # search flow on home
     ns = nodes()
     edits = find(ns, cls="EditText")
     log("EDIT count", len(edits))
     if edits:
         tap(edits[0], 1.5)
-        shot("08_search_focus")
-        ns = nodes("08_search_focus")
-        show(ns, "searchfocus")
         kb = find(ns, desc="لوحة المفاتيح القبطية")
-        log("KB btn", len(kb))
         if kb:
             tap(kb[0], 1.5)
-            shot("09_coptic_kb")
-            ns = nodes("09_coptic_kb")
+            shot("08_coptic_kb")
+            ns = nodes("08_coptic_kb")
             show(ns, "coptic_kb")
             letters = [n for n in ns if n["text"] and any("\u2c80" <= c <= "\u2cff" for c in n["text"])]
             log("LETTERS", len(letters))
-            for n in letters[:40]:
+            for n in letters:
                 log("KEY", repr(n["text"]), n["x"], n["y"])
             for n in letters[:3]:
-                tap(n, 0.6)
-            shot("10_typed")
-            ns = nodes("10_typed")
+                tap(n, 0.8)
+            shot("09_typed")
+            ns = nodes("09_typed")
             show(ns, "typed")
             rows = [n for n in ns if n["clickable"] and n["text"]]
             if rows:
-                tap(rows[0], 3.0)
-                shot("11_word")
-                show(nodes("11_word"), "word")
+                tap(rows[0], 4.0)
+                shot("10_word")
+                show(nodes("10_word"), "word")
     log("== probe done", time.strftime("%H:%M:%S"))
 
 def record():
