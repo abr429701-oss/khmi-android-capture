@@ -45,8 +45,12 @@ wait 2000
 closesheet
 wait 800
 mark favourites
-log 150
-tapt المفضلات (1)|1 من المفضلات
+tapf 386 860
+tapf 386 860
+tapf 386 860
+tapf 386 860
+wait 600
+tapt المفضلات (1)|من المفضلات
 wait 2200
 tt المفضلات (1)
 wait 900
