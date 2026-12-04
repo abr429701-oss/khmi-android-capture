@@ -24,7 +24,12 @@ mark play_done
 closesheet
 wait 600
 mark word2
-tu 80 260 الحروف القبطية
+tapf 386 860
+tapf 386 860
+tapf 386 860
+tapf 386 860
+tapf 386 860
+log 150
 wait 300
 tx ⲣ
 tx ⲱ
@@ -40,6 +45,7 @@ wait 2000
 closesheet
 wait 800
 mark favourites
+log 150
 tapt المفضلات (1)|1 من المفضلات
 wait 2200
 tt المفضلات (1)
