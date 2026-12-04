@@ -504,5 +504,83 @@ def download():
     adb("shell", "cmd", "connectivity", "airplane-mode", "disable")
     log("== download pass done", time.strftime("%H:%M:%S"))
 
+
+WORD = "\u2c81\u2c85\u2c81\u2ca1\u2c8f"  # ⲁⲅⲁⲡⲏ
+
+def result_count(ns):
+    for n in ns:
+        if "نتيج" in n["text"] or "نتائج" in n["text"]:
+            return n["text"]
+    return "none"
+
+def search_word(tag):
+    ns = nodes()
+    edits = find(ns, cls="EditText")
+    if edits:
+        tap(edits[0], 2.5)
+        ns = nodes()
+        tap_desc(ns, "لوحة المفاتيح القبطية", "kb open", 3.0)
+        ns = nodes()
+        e2 = find(ns, cls="EditText")
+        if e2:
+            tap(e2[0], 1.5)
+        type_coptic(WORD, 1.2)
+        time.sleep(3.0)
+        ns = nodes(tag + "_results")
+        shot(tag + "_results")
+        e3 = find(ns, cls="EditText")
+        log("FIELD", tag, e3[0]["text"] if e3 else "none")
+        log("COUNT", tag, result_count(ns))
+        for r in word_rows(ns):
+            log("ROW", tag, repr(r["text"]), repr(r["desc"]), r["x"], r["y"])
+        return ns
+    log("no edit field")
+    return ns
+
+def word():
+    log("== word pass start", time.strftime("%H:%M:%S"))
+    init_scale()
+    adb("shell", "pm", "grant", "com.khmi.copticdictionary", "android.permission.POST_NOTIFICATIONS")
+    dismiss_dialog()
+    ensure_home()
+    time.sleep(2)
+    adb("shell", "pm", "grant", "com.khmi.copticdictionary", "android.permission.POST_NOTIFICATIONS")
+    rec_start("w1")
+    time.sleep(3)
+    ns = search_word("w_online")
+    rec_stop()
+    rows = word_rows(ns)
+    log("rows", len(rows))
+    if rows:
+        rec_start("w2")
+        time.sleep(1.5)
+        tap(rows[0], 5.0)
+        ns = nodes("w_word"); shot("w_word"); show(ns, "word")
+        if not tap_text(ns, "استمع للكلمة", "audio", 9.0):
+            tap_desc(ns, "صوت", "audio2", 6.0)
+        shot("w_after_play")
+        ns = nodes()
+        if not tap_text(ns, "حفظ", "fav", 3.0):
+            tap_desc(ns, "حفظ", "fav2", 3.0)
+        shot("w_after_save")
+        time.sleep(1.5)
+        rec_stop()
+        key(4, 3.0)
+    ensure_home()
+    adb("shell", "cmd", "connectivity", "airplane-mode", "enable"); time.sleep(5)
+    log("ping:", adb("shell", "ping", "-c", "1", "-W", "3", "8.8.8.8", timeout=40))
+    adb("shell", "am", "force-stop", "com.khmi.copticdictionary"); time.sleep(3)
+    rec_start("w3")
+    adb("shell", "am", "start", "-n", "com.khmi.copticdictionary/.MainActivity")
+    time.sleep(22)
+    ensure_home()
+    shot("w_offline_home")
+    time.sleep(2)
+    search_word("w_offline")
+    time.sleep(3)
+    rec_stop()
+    adb("shell", "cmd", "connectivity", "airplane-mode", "disable")
+    log("== word pass done", time.strftime("%H:%M:%S"))
+
 if __name__ == "__main__":
-    {"probe": probe, "record": record, "download": download}[sys.argv[1]]()
+    {"probe": probe, "record": record, "download": download, "word": word}[sys.argv[1]]()
